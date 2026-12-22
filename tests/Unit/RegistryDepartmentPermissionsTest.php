@@ -125,6 +125,8 @@ class RegistryDepartmentPermissionsTest extends TestCase
             'Food Logistic部' => ['food'],
             'Food GA部' => ['food'],
             '経理部' => ['specified-skills', 'real-estate'],
+            // 労務部は経理部・総務課と同じ権限
+            '労務部' => ['specified-skills', 'real-estate'],
             '営業部' => ['dispatch'],
         ];
 

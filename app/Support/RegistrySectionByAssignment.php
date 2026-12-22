@@ -10,8 +10,9 @@ class RegistrySectionByAssignment
      * @var array<string, array<string, list<string>>>
      */
     public const ASSIGNMENTS = [
+        // 総務課は新規選択肢から外した（既存の経理部・総務課の所属は現在値として表示・保存できる）
         '経理部' => [
-            '*' => ['経理課', '総務課'],
+            '*' => ['経理課'],
         ],
         '人事部' => [
             '*' => ['人事課', '人材開発・人材育成課', '広報・マーケティング課'],

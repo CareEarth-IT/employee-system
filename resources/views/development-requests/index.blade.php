@@ -347,7 +347,7 @@
               </td>
               <td class="cell-center">{{ $item->request_number }}</td>
               <td class="cell-center">{{ $item->request_date?->format('y/m/d') ?? '—' }}</td>
-              <td>{{ $item->requester_department ?: '—' }}</td>
+              <td>{{ \App\Support\RegistryDepartmentOptions::displayText($item->requester_department) ?: '—' }}</td>
               <td>{{ $item->requester_name ?: '—' }}</td>
               <td class="cell-center">{{ $item->contentTypeLabel() }}</td>
               <td class="title-cell">

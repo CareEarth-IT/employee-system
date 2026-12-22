@@ -15,16 +15,64 @@ class RegistryDepartmentOptionsTest extends TestCase
             '不動産事業部',
             '通信事業部',
             '特定技能事業部',
-            '経理部',
-            '情報システム部',
             '人事部',
+            '情報システム部',
+            '経理部',
+            '総務部',
+            '労務部',
+            '法務部',
             '経営企画室',
             '食品事業部',
             '管理部',
-            '管理本部',
             '営業部',
             'グローバル事業部',
         ], RegistryDepartmentOptions::options());
+    }
+
+    public function test_corporate_headquarters_departments_get_display_label_only(): void
+    {
+        foreach (['人事部', '情報システム部', '経理部', '総務部', '労務部', '法務部'] as $department) {
+            $this->assertSame('コーポレート本部 '.$department, RegistryDepartmentOptions::displayLabel($department));
+        }
+
+        $this->assertSame('営業部', RegistryDepartmentOptions::displayLabel('営業部'));
+        $this->assertSame('管理本部', RegistryDepartmentOptions::displayLabel('管理本部'));
+        $this->assertSame(
+            ['人事部' => 'コーポレート本部 人事部', '営業部' => '営業部'],
+            RegistryDepartmentOptions::withDisplayLabels(['人事部', '営業部']),
+        );
+    }
+
+    public function test_display_text_adds_corporate_headquarters_prefix_only_to_whole_department_names(): void
+    {
+        $cases = [
+            '人事部' => 'コーポレート本部 人事部',
+            '労務部' => 'コーポレート本部 労務部',
+            '情報システム部 / 事業IT推進課' => 'コーポレート本部 情報システム部 / 事業IT推進課',
+            '人事部,経営企画室' => 'コーポレート本部 人事部,経営企画室',
+            "経理部\n営業部" => "コーポレート本部 経理部\n営業部",
+            // 既に付いている・別の語の一部・対象外は変更しない
+            'コーポレート本部 人事部' => 'コーポレート本部 人事部',
+            '大阪人事部' => '大阪人事部',
+            '人事部長' => '人事部長',
+            '総務経理部' => '総務経理部',
+            '管理部 / 労務法務課' => '管理部 / 労務法務課',
+            '営業部' => '営業部',
+            '—' => '—',
+            '' => '',
+        ];
+
+        foreach ($cases as $input => $expected) {
+            $this->assertSame($expected, RegistryDepartmentOptions::displayText($input), (string) $input);
+        }
+
+        $this->assertSame('', RegistryDepartmentOptions::displayText(null));
+    }
+
+    public function test_management_headquarters_is_not_offered_but_kept_for_existing_affiliations(): void
+    {
+        $this->assertNotContains('管理本部', RegistryDepartmentOptions::forLocation(null));
+        $this->assertContains('管理本部', RegistryDepartmentOptions::forLocation(null, '管理本部'));
     }
 
     public function test_dashboard_tabs_for_business_departments(): void

@@ -177,6 +177,11 @@ function resolve_department_group_ids(array $user): array
         }
     }
 
+    // 労務部は「経理部 + 総務課」と同じ担当グループとして扱う（権限設定画面の上書きに関係なく適用）
+    if (str_contains($dept, '労務部') && isset(department_groups()['soumu_ka'])) {
+        $matched[] = 'soumu_ka';
+    }
+
     return array_values(array_unique($matched));
 }
 

@@ -20,7 +20,7 @@
     'name' => $departmentField,
     'label' => HrDetailOrgFormState::departmentLabel($suffix),
     'type' => 'select',
-    'options' => $departmentOptions,
+    'options' => \App\Support\RegistryDepartmentOptions::withDisplayLabels($departmentOptions),
     'value' => $values['department'],
     'readonly' => $readonly,
 ])

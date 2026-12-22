@@ -47,13 +47,13 @@
     <div>
         <label for="department" class="mb-1 block text-base">{{ $departmentLabel }} @if ($departmentRequired)<span class="text-red-600">*</span>@endif</label>
         @if ($lockOrgFields)
-            <p class="w-full rounded border border-slate-200 bg-slate-50 px-3 py-2 text-base">{{ $lockedDisplay['department'] ?? '—' }}</p>
+            <p class="w-full rounded border border-slate-200 bg-slate-50 px-3 py-2 text-base">{{ \App\Support\RegistryDepartmentOptions::displayText($lockedDisplay['department'] ?? '—') }}</p>
             <input type="hidden" name="department" value="{{ $values['department'] ?? '' }}">
         @else
             <select id="department" name="department" @required($departmentRequired) class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-base">
                 <option value="">選択してください</option>
                 @foreach ($org['departmentOptions'] as $departmentOption)
-                    <option value="{{ $departmentOption }}" @selected($org['selectedDepartment'] === $departmentOption)>{{ $departmentOption }}</option>
+                    <option value="{{ $departmentOption }}" @selected($org['selectedDepartment'] === $departmentOption)>{{ \App\Support\RegistryDepartmentOptions::displayLabel($departmentOption) }}</option>
                 @endforeach
             </select>
             @include('partials.field-error', ['field' => 'department'])

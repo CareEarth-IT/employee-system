@@ -53,7 +53,7 @@
                 $rows = [
                     ['ID', $request->request_number],
                     ['依頼日', $request->request_date?->format('y/m/d')],
-                    ['部署／課', $request->requester_department],
+                    ['部署／課', \App\Support\RegistryDepartmentOptions::displayText($request->requester_department)],
                     ['依頼者', $request->requester_name],
                     ['依頼者番号', $request->requester_number],
                 ];

@@ -10,7 +10,7 @@ class RegistrySectionByAssignmentTest extends TestCase
     public function test_accounting_department_sections_do_not_require_location(): void
     {
         $this->assertSame(
-            ['経理課', '総務課'],
+            ['経理課'],
             RegistrySectionByAssignment::optionsFor('経理部', ''),
         );
     }

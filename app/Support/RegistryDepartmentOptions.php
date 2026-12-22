@@ -22,22 +22,43 @@ class RegistryDepartmentOptions
         'GR部(グローバル部)' => RegistryGrAssignment::DEPARTMENT,
     ];
 
-    /** @var list<string> 社員登録フォームの所属部署 */
+    /**
+     * 社員登録フォームの所属部署（DB に保存される値）。
+     *
+     * 管理本部は新規選択肢から外したが、既に管理本部の所属は編集画面で現在値として表示・保存できる。
+     *
+     * @var list<string>
+     */
     public const OPTIONS = [
         'M&A戦略推進部',
         '美容事業部',
         '不動産事業部',
         '通信事業部',
         '特定技能事業部',
-        '経理部',
-        '情報システム部',
         '人事部',
+        '情報システム部',
+        '経理部',
+        '総務部',
+        '労務部',
+        '法務部',
         '経営企画室',
         self::FOOD_DEPARTMENT,
         '管理部',
-        self::MANAGEMENT_HEADQUARTERS,
         self::STAFFING_DEPARTMENT,
         RegistryGrAssignment::DEPARTMENT,
+    ];
+
+    /** プルダウン表示用の本部名（保存値には含めない） */
+    public const CORPORATE_HEADQUARTERS_LABEL = 'コーポレート本部';
+
+    /** @var list<string> プルダウンで「コーポレート本部 ○○部」と表示する部署 */
+    public const CORPORATE_HEADQUARTERS_DEPARTMENTS = [
+        '人事部',
+        '情報システム部',
+        '経理部',
+        '総務部',
+        '労務部',
+        '法務部',
     ];
 
     /**
@@ -51,6 +72,7 @@ class RegistryDepartmentOptions
         '通信事業部' => ['telecom'],
         '特定技能事業部' => ['specified-skills'],
         '経理部' => ['specified-skills', 'real-estate'],
+        '労務部' => ['specified-skills', 'real-estate'],
         self::FOOD_DEPARTMENT => ['food'],
         'Food Sales部' => ['food'],
         'Food Retail部' => ['food'],
@@ -77,6 +99,9 @@ class RegistryDepartmentOptions
         '経理部' => ['department' => '経理部', 'section' => null],
         '情報システム部' => ['department' => '情報システム部', 'section' => null],
         '人事部' => ['department' => '人事部', 'section' => null],
+        '総務部' => ['department' => '総務部', 'section' => null],
+        '労務部' => ['department' => '労務部', 'section' => null],
+        '法務部' => ['department' => '法務部', 'section' => null],
         '経営企画室' => ['department' => '経営企画室', 'section' => null],
         '東京支店' => ['department' => '東京支店', 'section' => null],
         '福岡支店' => ['department' => '福岡支店', 'section' => null],
@@ -97,6 +122,72 @@ class RegistryDepartmentOptions
     public static function options(): array
     {
         return self::OPTIONS;
+    }
+
+    /** プルダウンに表示するラベル（保存値はそのまま） */
+    public static function displayLabel(string $department): string
+    {
+        if (in_array($department, self::CORPORATE_HEADQUARTERS_DEPARTMENTS, true)) {
+            return self::CORPORATE_HEADQUARTERS_LABEL.' '.$department;
+        }
+
+        return $department;
+    }
+
+    /**
+     * 画面表示用: 文字列中のコーポレート本部の部署名に「コーポレート本部 」を付ける（保存値・CSV には使わない）。
+     *
+     * 「人事部」「人事部,経営企画室」「情報システム部 / 事業IT推進課」、改行区切りなどに対応。
+     * 「大阪人事部」のように別の語の一部になっている場合や、既に付いている場合は変更しない。
+     */
+    public static function displayText(?string $text): string
+    {
+        $text = (string) $text;
+        if ($text === '') {
+            return $text;
+        }
+
+        $names = implode('|', array_map(
+            fn (string $name): string => preg_quote($name, '/'),
+            self::CORPORATE_HEADQUARTERS_DEPARTMENTS,
+        ));
+        $boundary = '\s,、\/／・（）()';
+        $prefix = preg_quote(self::CORPORATE_HEADQUARTERS_LABEL.' ', '/');
+
+        return (string) preg_replace(
+            '/(?<![^'.$boundary.'])(?<!'.$prefix.')('.$names.')(?![^'.$boundary.'])/u',
+            self::CORPORATE_HEADQUARTERS_LABEL.' $1',
+            $text,
+        );
+    }
+
+    /**
+     * 保存値 → 表示ラベルの対応（JS のプルダウン再構築用）。
+     *
+     * @return array<string, string>
+     */
+    public static function displayLabels(): array
+    {
+        $labels = [];
+        foreach (self::CORPORATE_HEADQUARTERS_DEPARTMENTS as $department) {
+            $labels[$department] = self::displayLabel($department);
+        }
+
+        return $labels;
+    }
+
+    /**
+     * @param  list<string>  $departments
+     * @return array<string, string> 保存値 → 表示ラベル
+     */
+    public static function withDisplayLabels(array $departments): array
+    {
+        $labeled = [];
+        foreach ($departments as $department) {
+            $labeled[$department] = self::displayLabel($department);
+        }
+
+        return $labeled;
     }
 
     public static function normalizeDepartment(?string $department): string

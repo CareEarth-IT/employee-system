@@ -39,7 +39,7 @@
                 <select id="department" name="department" class="w-full rounded border border-slate-300 px-3 py-2 text-base">
                     <option value="">すべて</option>
                     @foreach ($departments as $dept)
-                        <option value="{{ $dept }}" @selected($filters['department'] === $dept)>{{ $dept }}</option>
+                        <option value="{{ $dept }}" @selected($filters['department'] === $dept)>{{ \App\Support\RegistryDepartmentOptions::displayText($dept) }}</option>
                     @endforeach
                 </select>
             </div>
@@ -120,7 +120,7 @@
                                     {{ $application->approvalStatusIcon() }}{{ $application->approvalStatusLabel() }}
                                 </a>
                             </td>
-                            <td class="px-3 py-2">{{ $application->listDepartmentLabel() }}</td>
+                            <td class="px-3 py-2">{{ \App\Support\RegistryDepartmentOptions::displayText($application->listDepartmentLabel()) }}</td>
                             <td class="px-3 py-2 text-right whitespace-nowrap">{{ number_format($application->price_including_tax) }}</td>
                             <td class="px-3 py-2 whitespace-nowrap">{{ $application->user->displayName() }}</td>
                             <td class="px-3 py-2 text-base max-w-[10rem]">{{ Str::limit($application->product_name, 25) }}</td>
