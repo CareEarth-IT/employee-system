@@ -123,7 +123,7 @@
                             @endif
                         </td>
                         <td class="whitespace-nowrap px-3 py-3 align-top">{{ $row['location'] }}</td>
-                        <td class="px-3 py-3 align-top">{{ $row['department'] }}</td>
+                        <td class="px-3 py-3 align-top">{{ \App\Support\RegistryDepartmentOptions::displayText($row['department']) }}</td>
                         <td class="whitespace-nowrap px-3 py-3 align-top">{{ $row['employment_status'] }}</td>
                         <td class="whitespace-nowrap px-3 py-3 align-top">{{ $row['employment_type'] }}</td>
                         <td class="whitespace-nowrap px-3 py-3 align-top">{{ $row['phone'] }}</td>

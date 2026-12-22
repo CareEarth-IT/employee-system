@@ -23,7 +23,7 @@
         <select id="{{ $idPrefix }}_department" name="{{ $namePrefix }}[department]" class="w-full rounded border border-slate-300 bg-white px-3 py-2 text-base">
             <option value="">選択してください</option>
             @foreach ($departmentOptions as $departmentOption)
-                <option value="{{ $departmentOption }}" @selected($department === $departmentOption)>{{ $departmentOption }}</option>
+                <option value="{{ $departmentOption }}" @selected($department === $departmentOption)>{{ \App\Support\RegistryDepartmentOptions::displayLabel($departmentOption) }}</option>
             @endforeach
         </select>
     </div>

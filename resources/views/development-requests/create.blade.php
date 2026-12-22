@@ -293,7 +293,7 @@
       <div class="form-row">
         <label>依頼者部署</label>
         <div style="flex:1;">
-          <input type="text" class="form-control readonly" value="{{ $requesterDepartment !== '' ? $requesterDepartment : '' }}" readonly>
+          <input type="text" class="form-control readonly" value="{{ \App\Support\RegistryDepartmentOptions::displayText($requesterDepartment) }}" readonly>
           <div class="auto-fill-note">現在の所属から自動取得</div>
         </div>
       </div>

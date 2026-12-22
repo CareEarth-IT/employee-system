@@ -29,6 +29,7 @@
             const grDepartment = @json(RegistryGrAssignment::DEPARTMENT);
             const departmentBaseOptions = @json(\App\Support\RegistryDepartmentOptions::options());
             const locationBranchDepartments = @json(\App\Support\RegistryDepartmentOptions::LOCATION_BRANCH_DEPARTMENTS);
+            const departmentDisplayLabels = @json(\App\Support\RegistryDepartmentOptions::displayLabels());
             const locationBranchNames = Object.values(locationBranchDepartments);
 
             if (!sectionMapElement || !standaloneSectionsElement || !teamMapElement || !departmentSelect || !locationSelect || !sectionSelect) {
@@ -356,7 +357,7 @@
                 options.forEach((label) => {
                     const option = document.createElement('option');
                     option.value = label;
-                    option.textContent = label;
+                    option.textContent = departmentDisplayLabels[label] || label;
                     if (label === selectedValue) {
                         option.selected = true;
                     }

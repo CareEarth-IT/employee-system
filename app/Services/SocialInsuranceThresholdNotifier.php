@@ -81,7 +81,11 @@ class SocialInsuranceThresholdNotifier
                         $active->whereNull('end_date')
                             ->orWhere('end_date', '>=', $today);
                     })
-                    ->where('section', 'like', '%'.User::GENERAL_AFFAIRS_SECTION_KEYWORD.'%');
+                    ->where(function ($recipient) {
+                        $recipient->where('section', 'like', '%'.User::GENERAL_AFFAIRS_SECTION_KEYWORD.'%')
+                            // 労務部は総務課と同じく通知対象
+                            ->orWhere('department', 'like', '%'.User::LABOR_DEPARTMENT_KEYWORD.'%');
+                    });
             })
             ->pluck('email')
             ->map(fn ($email) => strtolower(trim((string) $email)))

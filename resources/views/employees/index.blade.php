@@ -323,7 +323,7 @@
                         <td class="{{ $tableBodyCell }} min-w-[4.5rem]">{{ $employee->displayEmploymentStatus() }}</td>
                         <td class="{{ $tableBodyCell }} min-w-[8rem]">{{ $employee->displayCompany() }}</td>
                         <td class="{{ $tableBodyCell }} min-w-[4.5rem]">{{ $employee->displayJurisdiction() }}</td>
-                        <td class="{{ $tableBodyCell }} min-w-[10rem] whitespace-pre-line">{{ $employee->displayDepartmentPrimary() }}</td>
+                        <td class="{{ $tableBodyCell }} min-w-[10rem] whitespace-pre-line">{{ \App\Support\RegistryDepartmentOptions::displayText($employee->displayDepartmentPrimary()) }}</td>
                         <td class="{{ $tableBodyCell }} min-w-[18rem] whitespace-pre-line">{{ $employee->displaySectionPrimary() }}</td>
                         <td class="{{ $tableBodyCell }} min-w-[6rem]">{{ $employee->displayPositionPrimary() }}</td>
                         <td class="{{ $tableBodyCell }} min-w-[6rem]">{{ $employee->displayEmploymentType() }}</td>
@@ -592,7 +592,8 @@
             select.autocomplete = 'off';
             select.appendChild(createOption('', '値を選択'));
             config.options.forEach((optionValue) => {
-                select.appendChild(createOption(optionValue, optionValue, optionValue === value));
+                const optionLabel = (config.option_labels || {})[optionValue] || optionValue;
+                select.appendChild(createOption(optionValue, optionLabel, optionValue === value));
             });
             return select;
         }

@@ -142,6 +142,12 @@ class User extends Authenticatable
     /** 備品購入の全権限を持つ所属「課」のキーワード */
     public const GENERAL_AFFAIRS_SECTION_KEYWORD = '総務課';
 
+    /**
+     * 労務部（旧 経理部・総務課のメンバーの異動先）。
+     * 経理部・総務課と同じ権限（経理部の権限＋総務課の権限）を持つ。
+     */
+    public const LABOR_DEPARTMENT_KEYWORD = '労務部';
+
     /** 備品購入の部長承認対象となる役職キーワード */
     public const DEPARTMENT_MANAGER_POSITION_KEYWORD = '部長';
 
@@ -153,6 +159,12 @@ class User extends Authenticatable
 
     /** Top Page 編集権限の対象となる所属「課」のキーワード */
     public const ADMINISTRATIVE_AFFAIRS_SECTION_KEYWORD = '庶務課';
+
+    /**
+     * 総務部（旧 管理本部・庶務課のメンバーの異動先）。
+     * 庶務課と同じ権限（Top Page 編集・社員新規登録／社員ID等の編集）を持つ。
+     */
+    public const GENERAL_AFFAIRS_HQ_DEPARTMENT_KEYWORD = '総務部';
 
     /** 役員とみなす所属・役職のキーワード（現在有効な所属のみ） */
     public const EXECUTIVE_KEYWORD = '役員';
@@ -950,23 +962,27 @@ class User extends Authenticatable
         });
     }
 
-    /** 庶務課かどうか — 在籍中の所属のいずれか */
+    /** 庶務課（または同等権限の総務部）かどうか — 在籍中の所属のいずれか */
     public function isAdministrativeAffairsSection(): bool
     {
         return $this->activeAffiliations()->contains(
-            fn (AffiliationHistory $affiliation): bool => is_string($affiliation->section)
-                && $affiliation->section !== ''
-                && str_contains($affiliation->section, self::ADMINISTRATIVE_AFFAIRS_SECTION_KEYWORD)
+            fn (AffiliationHistory $affiliation): bool => (is_string($affiliation->section)
+                    && $affiliation->section !== ''
+                    && str_contains($affiliation->section, self::ADMINISTRATIVE_AFFAIRS_SECTION_KEYWORD))
+                || (is_string($affiliation->department)
+                    && $affiliation->department !== ''
+                    && str_contains($affiliation->department, self::GENERAL_AFFAIRS_HQ_DEPARTMENT_KEYWORD))
         );
     }
 
-    /** 経理部かどうか（部単位・在籍中の所属のいずれか） */
+    /** 経理部（または同等権限の労務部）かどうか（部単位・在籍中の所属のいずれか） */
     public function isAccountingDepartment(): bool
     {
         return $this->activeAffiliations()->contains(
             fn (AffiliationHistory $affiliation): bool => is_string($affiliation->department)
                 && $affiliation->department !== ''
-                && str_contains($affiliation->department, self::GENERAL_AFFAIRS_DEPARTMENT_KEYWORD)
+                && (str_contains($affiliation->department, self::GENERAL_AFFAIRS_DEPARTMENT_KEYWORD)
+                    || str_contains($affiliation->department, self::LABOR_DEPARTMENT_KEYWORD))
         );
     }
 
@@ -1468,9 +1484,16 @@ class User extends Authenticatable
             $department = $affiliation->department;
             $section = $affiliation->section;
 
-            return is_string($department)
-                && $department !== ''
-                && str_contains($department, self::GENERAL_AFFAIRS_DEPARTMENT_KEYWORD)
+            if (! is_string($department) || $department === '') {
+                return false;
+            }
+
+            // 労務部は経理部・総務課と同じ権限（課の指定なし）
+            if (str_contains($department, self::LABOR_DEPARTMENT_KEYWORD)) {
+                return true;
+            }
+
+            return str_contains($department, self::GENERAL_AFFAIRS_DEPARTMENT_KEYWORD)
                 && is_string($section)
                 && $section !== ''
                 && str_contains($section, self::GENERAL_AFFAIRS_SECTION_KEYWORD);

@@ -45,7 +45,7 @@
                         <td class="px-4 py-3">{{ $record->name }}</td>
                         <td class="px-4 py-3">{{ $record->employee_id ?? '—' }}</td>
                         <td class="px-4 py-3">{{ $record->location ?? '—' }}</td>
-                        <td class="px-4 py-3">{{ $record->department ?? '—' }}</td>
+                        <td class="px-4 py-3">{{ \App\Support\RegistryDepartmentOptions::displayText($record->department) ?: '—' }}</td>
                         <td class="px-4 py-3">{{ $record->section ?? '—' }}</td>
                     </tr>
                 @endforeach

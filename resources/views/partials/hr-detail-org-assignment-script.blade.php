@@ -29,6 +29,7 @@
             const grDepartment = @json(RegistryGrAssignment::DEPARTMENT);
             const departmentBaseOptions = @json(\App\Support\RegistryDepartmentOptions::options());
             const locationBranchDepartments = @json(\App\Support\RegistryDepartmentOptions::LOCATION_BRANCH_DEPARTMENTS);
+            const departmentDisplayLabels = @json(\App\Support\RegistryDepartmentOptions::displayLabels());
             const locationBranchNames = Object.values(locationBranchDepartments);
 
             const departmentOptionsFor = (location, current) => {
@@ -201,7 +202,7 @@
                 element.toggleAttribute('aria-hidden', !visible);
             };
 
-            const fillSelect = (select, options, selectedValue) => {
+            const fillSelect = (select, options, selectedValue, displayLabels = {}) => {
                 select.innerHTML = '';
                 const blank = document.createElement('option');
                 blank.value = '';
@@ -210,7 +211,7 @@
                 options.forEach((label) => {
                     const option = document.createElement('option');
                     option.value = label;
-                    option.textContent = label;
+                    option.textContent = displayLabels[label] || label;
                     if (label === selectedValue) {
                         option.selected = true;
                     }
@@ -309,7 +310,7 @@
                 const rebuildDepartmentOptions = () => {
                     const current = departmentSelect.value;
                     const options = departmentOptionsFor(locationSelect.value, current);
-                    fillSelect(departmentSelect, options, options.includes(current) ? current : '');
+                    fillSelect(departmentSelect, options, options.includes(current) ? current : '', departmentDisplayLabels);
                 };
 
                 const resetOrgSelections = () => {

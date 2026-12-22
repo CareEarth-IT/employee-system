@@ -188,6 +188,11 @@ class EmployeeIndexFilters
                 ...$definition,
                 'options' => self::optionsForField($field),
             ];
+
+            // 部署の選択肢は「コーポレート本部 ○○部」と表示（絞り込みの値は保存値のまま）
+            if (in_array($field, ['department_primary', 'department_secondary'], true)) {
+                $fields[$field]['option_labels'] = RegistryDepartmentOptions::displayLabels();
+            }
         }
 
         $groups = [];
@@ -395,7 +400,11 @@ class EmployeeIndexFilters
             'affiliation_code' => array_values(User::companyAffiliationSelectOptions()),
             'employment_type' => User::EMPLOYMENT_TYPE_OPTIONS,
             'employment_status' => User::EMPLOYMENT_STATUS_OPTIONS,
-            'department_primary', 'department_secondary' => RegistryDepartmentOptions::options(),
+            // 管理本部は新規選択肢から外したが、既存データを絞り込めるよう一覧フィルタには残す
+            'department_primary', 'department_secondary' => [
+                ...RegistryDepartmentOptions::options(),
+                RegistryDepartmentOptions::MANAGEMENT_HEADQUARTERS,
+            ],
             'section_primary', 'section_secondary' => RegistrySectionOptions::options(),
             'position_primary', 'position_secondary' => RegistryPositionOptions::OPTIONS,
             'jurisdiction' => User::OFFICE_LOCATIONS,

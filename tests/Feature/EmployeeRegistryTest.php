@@ -210,28 +210,27 @@ class EmployeeRegistryTest extends TestCase
             ->assertDontSee('部署を選択すると課が表示されます。', false);
     }
 
-    public function test_registry_user_can_create_administrative_affairs_employee(): void
+    public function test_registry_user_can_create_employee_in_new_corporate_department(): void
     {
         $admin = $this->userInAffiliation('情報システム部', '事業IT推進課');
 
         $this->actingAs($admin)
             ->post(route('employees.store'), $this->registryPayload([
-                'name' => '庶務 花子',
-                'email' => 'admin_affairs@careearth.info',
+                'name' => '法務 花子',
+                'email' => 'legal_hanako@careearth.info',
                 'password' => 'password123',
                 'password_confirmation' => 'password123',
                 'employee_id' => '10978',
-                'department' => '管理本部',
-                'section' => '庶務課',
+                'department' => '法務部',
+                'section' => '',
             ]))
             ->assertRedirect(route('employees.create'));
 
-        $created = User::query()->where('email', 'admin_affairs@careearth.info')->firstOrFail();
+        $created = User::query()->where('email', 'legal_hanako@careearth.info')->firstOrFail();
 
-        $this->assertSame('管理本部', $created->currentAffiliation()?->department);
-        $this->assertSame('庶務課', $created->currentAffiliation()?->section);
-        $this->assertSame('管理本部', $created->hrDetail?->department_primary);
-        $this->assertSame('庶務課', $created->hrDetail?->section_primary);
+        // 保存値は「法務部」のまま（「コーポレート本部」はプルダウン表示のみ）
+        $this->assertSame('法務部', $created->currentAffiliation()?->department);
+        $this->assertSame('法務部', $created->hrDetail?->department_primary);
     }
 
     public function test_store_rejects_administrative_affairs_section_for_other_departments(): void
@@ -251,7 +250,7 @@ class EmployeeRegistryTest extends TestCase
             ->assertSessionHasErrors(['section']);
     }
 
-    public function test_store_accepts_management_headquarters_with_administrative_affairs_section(): void
+    public function test_store_rejects_management_headquarters_for_new_employees(): void
     {
         $admin = $this->userInAffiliation('情報システム部', '事業IT推進課');
 
@@ -265,12 +264,9 @@ class EmployeeRegistryTest extends TestCase
                 'department' => '管理本部',
                 'section' => '庶務課',
             ]))
-            ->assertRedirect(route('employees.create'));
+            ->assertSessionHasErrors(['department']);
 
-        $created = User::query()->where('email', 'management_hq@careearth.info')->firstOrFail();
-
-        $this->assertSame('管理本部', $created->currentAffiliation()?->department);
-        $this->assertSame('庶務課', $created->currentAffiliation()?->section);
+        $this->assertDatabaseMissing('users', ['email' => 'management_hq@careearth.info']);
     }
 
     public function test_registry_user_can_create_food_logistic_employee_without_team(): void
@@ -884,7 +880,13 @@ class EmployeeRegistryTest extends TestCase
             ->assertOk()
             ->assertSee('name="department"', false)
             ->assertSee('M&A戦略推進部')
-            ->assertSee('管理本部', false)
+            ->assertDontSee('<option value="管理本部"', false)
+            ->assertSee('<option value="人事部" >コーポレート本部 人事部</option>', false)
+            ->assertSee('<option value="情報システム部" >コーポレート本部 情報システム部</option>', false)
+            ->assertSee('<option value="経理部" >コーポレート本部 経理部</option>', false)
+            ->assertSee('<option value="総務部" >コーポレート本部 総務部</option>', false)
+            ->assertSee('<option value="労務部" >コーポレート本部 労務部</option>', false)
+            ->assertSee('<option value="法務部" >コーポレート本部 法務部</option>', false)
             ->assertSee('食品事業部', false)
             ->assertSee('グローバル事業部', false)
             ->assertSee('美容事業部', false)

@@ -59,7 +59,7 @@
                         </td>
                         <td class="py-2 pr-4">{{ $history->company ?? '—' }}</td>
                         <td class="py-2 pr-4">{{ $history->location ?? '—' }}</td>
-                        <td class="py-2 pr-4">{{ $history->department ?? '—' }}</td>
+                        <td class="py-2 pr-4">{{ \App\Support\RegistryDepartmentOptions::displayText($history->department) ?: '—' }}</td>
                         <td class="py-2 pr-4">{{ $orgParts['section'] ?? '—' }}</td>
                         <td class="py-2 pr-4">{{ $orgParts['team'] ?? '—' }}</td>
                         <td class="py-2 pr-4">{{ $history->position ?? '—' }}</td>
@@ -102,7 +102,7 @@
                     </p>
                     <ul class="mt-2 list-disc space-y-1 pl-5">
                         @forelse ($pendingChanges as $change)
-                            <li>{{ $change['label'] }}: {{ $change['value'] }}</li>
+                            <li>{{ $change['label'] }}: {{ \App\Support\RegistryDepartmentOptions::displayText($change['value']) }}</li>
                         @empty
                             <li>変更項目なし</li>
                         @endforelse
