@@ -31,6 +31,7 @@ class RegistryDepartmentOptions
      */
     public const OPTIONS = [
         'M&A戦略推進部',
+        'M&A推進事業部',
         '美容事業部',
         '不動産事業部',
         '通信事業部',
@@ -59,6 +60,14 @@ class RegistryDepartmentOptions
         '総務部',
         '労務部',
         '法務部',
+    ];
+
+    /** 画面表示用の事業部名（保存値には含めない） */
+    public const STAFFING_BUSINESS_LABEL = '派遣事業部';
+
+    /** @var list<string> 画面で「派遣事業部 ○○部」と表示する部署 */
+    public const STAFFING_BUSINESS_DEPARTMENTS = [
+        '管理部',
     ];
 
     /**
@@ -92,6 +101,7 @@ class RegistryDepartmentOptions
      */
     private const AFFILIATION_MAP = [
         'M&A戦略推進部' => ['department' => 'M&A戦略推進部', 'section' => null],
+        'M&A推進事業部' => ['department' => 'M&A推進事業部', 'section' => null],
         '美容事業部' => ['department' => '美容事業部', 'section' => null],
         '不動産事業部' => ['department' => '不動産事業部', 'section' => null],
         '通信事業部' => ['department' => '通信事業部', 'section' => null],
@@ -124,21 +134,17 @@ class RegistryDepartmentOptions
         return self::OPTIONS;
     }
 
-    /** プルダウンに表示するラベル（保存値はそのまま） */
+    /** プルダウン・画面に表示するラベル（保存値はそのまま） */
     public static function displayLabel(string $department): string
     {
-        if (in_array($department, self::CORPORATE_HEADQUARTERS_DEPARTMENTS, true)) {
-            return self::CORPORATE_HEADQUARTERS_LABEL.' '.$department;
-        }
-
-        return $department;
+        return self::displayLabels()[$department] ?? $department;
     }
 
     /**
-     * 画面表示用: 文字列中のコーポレート本部の部署名に「コーポレート本部 」を付ける（保存値・CSV には使わない）。
+     * 画面表示用: 文字列中の対象部署名を表示ラベルに置き換える（保存値・CSV には使わない）。
      *
      * 「人事部」「人事部,経営企画室」「情報システム部 / 事業IT推進課」、改行区切りなどに対応。
-     * 「大阪人事部」のように別の語の一部になっている場合や、既に付いている場合は変更しない。
+     * 「大阪人事部」「管理部業務課」のように別の語の一部になっている場合や、既に付いている場合は変更しない。
      */
     public static function displayText(?string $text): string
     {
@@ -147,16 +153,20 @@ class RegistryDepartmentOptions
             return $text;
         }
 
+        $labels = self::displayLabels();
         $names = implode('|', array_map(
             fn (string $name): string => preg_quote($name, '/'),
-            self::CORPORATE_HEADQUARTERS_DEPARTMENTS,
+            array_keys($labels),
         ));
         $boundary = '\s,、\/／・（）()';
-        $prefix = preg_quote(self::CORPORATE_HEADQUARTERS_LABEL.' ', '/');
+        $alreadyPrefixed = implode('|', array_map(
+            fn (string $prefix): string => preg_quote($prefix.' ', '/'),
+            [self::CORPORATE_HEADQUARTERS_LABEL, self::STAFFING_BUSINESS_LABEL],
+        ));
 
-        return (string) preg_replace(
-            '/(?<![^'.$boundary.'])(?<!'.$prefix.')('.$names.')(?![^'.$boundary.'])/u',
-            self::CORPORATE_HEADQUARTERS_LABEL.' $1',
+        return (string) preg_replace_callback(
+            '/(?<![^'.$boundary.'])(?<!'.$alreadyPrefixed.')('.$names.')(?![^'.$boundary.'])/u',
+            fn (array $match): string => $labels[$match[1]] ?? $match[1],
             $text,
         );
     }
@@ -170,7 +180,10 @@ class RegistryDepartmentOptions
     {
         $labels = [];
         foreach (self::CORPORATE_HEADQUARTERS_DEPARTMENTS as $department) {
-            $labels[$department] = self::displayLabel($department);
+            $labels[$department] = self::CORPORATE_HEADQUARTERS_LABEL.' '.$department;
+        }
+        foreach (self::STAFFING_BUSINESS_DEPARTMENTS as $department) {
+            $labels[$department] = self::STAFFING_BUSINESS_LABEL.' '.$department;
         }
 
         return $labels;
