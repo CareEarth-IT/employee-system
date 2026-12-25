@@ -11,6 +11,7 @@ class RegistryDepartmentOptionsTest extends TestCase
     {
         $this->assertSame([
             'M&A戦略推進部',
+            'M&A推進事業部',
             '美容事業部',
             '不動産事業部',
             '通信事業部',
@@ -56,7 +57,8 @@ class RegistryDepartmentOptionsTest extends TestCase
             '大阪人事部' => '大阪人事部',
             '人事部長' => '人事部長',
             '総務経理部' => '総務経理部',
-            '管理部 / 労務法務課' => '管理部 / 労務法務課',
+            // 管理部は「派遣事業部 管理部」、課名「労務法務課」は変更しない
+            '管理部 / 労務法務課' => '派遣事業部 管理部 / 労務法務課',
             '営業部' => '営業部',
             '—' => '—',
             '' => '',
@@ -67,6 +69,36 @@ class RegistryDepartmentOptionsTest extends TestCase
         }
 
         $this->assertSame('', RegistryDepartmentOptions::displayText(null));
+    }
+
+    public function test_display_text_shows_staffing_business_prefix_and_keeps_ma_names(): void
+    {
+        $cases = [
+            '管理部' => '派遣事業部 管理部',
+            '管理部 / 業務課' => '派遣事業部 管理部 / 業務課',
+            // M&A の2部署は別部署としてそのまま表示
+            'M&A戦略推進部' => 'M&A戦略推進部',
+            'M&A戦略推進部,経営企画室' => 'M&A戦略推進部,経営企画室',
+            // 別の部署名・課名の一部、既に付いているものは変更しない
+            '大阪管理部' => '大阪管理部',
+            '東京管理部' => '東京管理部',
+            '管理部業務課' => '管理部業務課',
+            '管理部-アルバイト' => '管理部-アルバイト',
+            '派遣事業部 管理部' => '派遣事業部 管理部',
+            'M&A推進事業部' => 'M&A推進事業部',
+        ];
+
+        foreach ($cases as $input => $expected) {
+            $this->assertSame($expected, RegistryDepartmentOptions::displayText($input), $input);
+        }
+
+        $this->assertSame('派遣事業部 管理部', RegistryDepartmentOptions::displayLabel('管理部'));
+        $this->assertSame('M&A戦略推進部', RegistryDepartmentOptions::displayLabel('M&A戦略推進部'));
+        $this->assertSame('M&A推進事業部', RegistryDepartmentOptions::displayLabel('M&A推進事業部'));
+        // 保存値（選択肢の値）: 管理部はそのまま、M&A は両方選べる
+        $this->assertContains('管理部', RegistryDepartmentOptions::options());
+        $this->assertContains('M&A戦略推進部', RegistryDepartmentOptions::options());
+        $this->assertContains('M&A推進事業部', RegistryDepartmentOptions::options());
     }
 
     public function test_management_headquarters_is_not_offered_but_kept_for_existing_affiliations(): void
